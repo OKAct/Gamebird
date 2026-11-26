@@ -1,26 +1,34 @@
 package com.example.back.modules.GSync;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+
+import org.springframework.web.multipart.MultipartFile;
 
 public class gamesync{
 
 
-  public void saveupdate(String filename,byte[][] savedata){
+  //saving the save files
+  public void saveupdate(String filename,MultipartFile[] savefile){
 
-
-
-    for(int i =0;i<9;i++){
+    for(int i =0;i<10;i++){
 
         Path src=Path.of(System.getProperty("user.home"),".local","share","gamebird", 
         filename,
         "saves",
-        "slot_"+i
-        );
+        i+"_"+savefile[i].getOriginalFilename());
 
         try{
-       Files.write(src,savedata[i]);
+
+       try(InputStream input=savefile[i].getInputStream()){
+
+       Files.copy(input,src,
+           StandardCopyOption.
+           REPLACE_EXISTING);
+       }
     }
         catch(Exception e){
        System.out.println("Error at the main saving the file:"+e.getMessage());
@@ -31,17 +39,22 @@ public class gamesync{
 
   }
 
-public void save_main_file(String filename,byte[] maindata){
+  //function for saving the primary file
+public void save_main_file(String filename,MultipartFile maindata){
 
     Path src=Path.of(System.getProperty("user.home"),".local","share","gamebird", 
         filename,
-        "mainfile");
-
+        "mainfile",
+        maindata.getOriginalFilename());
+    
+    System.out.println(maindata.getOriginalFilename());
 
     try{
-      if(Files.exists(src)){
 
-        Files.write(src,maindata);
+        try(InputStream input = maindata.getInputStream()){
+          Files.copy(input,
+          src,
+          StandardCopyOption.REPLACE_EXISTING);
       }
     }
     catch(Exception e){
@@ -52,6 +65,7 @@ public void save_main_file(String filename,byte[] maindata){
 
 
 
+//method to setup files on the server 
   public void createFile(String filename) throws IOException{
 
     try{
@@ -73,13 +87,6 @@ public void save_main_file(String filename,byte[] maindata){
               Files.createDirectory(files);
               Files.createDirectory(saves);             
               Files.createDirectory(mainfile);
-              
-              for(int i=0;i<9;i++){
-
-                Path saveslot=saves.resolve("slot_"+i);
-
-                Files.createDirectory(saveslot);
-              }
             }
 
     }
@@ -89,10 +96,5 @@ public void save_main_file(String filename,byte[] maindata){
       throw e; }
 
     }
-
-
-
-
-
 }
 

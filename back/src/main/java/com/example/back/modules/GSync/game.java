@@ -1,36 +1,50 @@
 package com.example.back.modules.GSync;
 
 import java.io.IOException;
-import java.nio.file.Path;
+
+import org.springframework.web.multipart.MultipartFile;
 
 public class game{
 
-  String name;
+  //name of the game or the file
+  private String name;
+
+  //files which are loaded as a  memory block  
+  private  MultipartFile mainfile;
+  private  MultipartFile[] savefile=new MultipartFile[10];
   
-  byte[] mainfile;
-  byte[][] savefile=new byte[9][];
+  //object which saves the files 
+  public  gamesync file=new  gamesync();
 
 
-   public game(String name,byte[] mainfile,byte[][] savefiles) throws IOException{
-
+  public void setName(String name){
     this.name=name;
-    this.mainfile=mainfile;
+  }
 
-    for(int i =0;i<10;i++){
+  public String getName(){
+    return name;
+  }
+
+  public void setSavefile(MultipartFile[] savefile){
+    for(int i = 0;i<10;i++){
       this.savefile[i]=savefile[i];
     }
+  }
+
+  public void setMainfile(MultipartFile mainfile){
+    this.mainfile=mainfile;
+  }
+
+   //saving the maindata and keeping it seperate becasue it will not we getting updated often
+   public void maindata(){
+    file.save_main_file(name,mainfile); 
 
    }
 
-   public void maindata(byte[] mainfile){
-     
-     files.save_main_files(name,mainfile);
+   //saving the savedata is a seperate method because it will be called often as save data of game is updated all the time
+   public void savedata(){
 
-   }
-
-   public void savedata(bytes[][] savedata){
-
-
+    file.saveupdate(name,savefile);
 
    }
 
