@@ -3,13 +3,14 @@ package com.example.back.API;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.FileSystemResource;
 
-import java.nio.file.Files;
+import java.io.File;
 import java.nio.file.Path;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import com.example.back.modules.Database.gamedb;
@@ -24,7 +25,7 @@ public class download{
   Path src= Path.of(System.getProperty("user.home"),".local","share","gamebird");
 
   @GetMapping("/download/mainfile")
-  public ResponseEntity<Resource> mainfile(@RequestPart("gamefile") String name){
+  public ResponseEntity<Resource> mainfile(@RequestParam("gamefile") String name){
 
 
     Optional<gamedbentity> check = repo.findByName(name);
@@ -35,15 +36,20 @@ public class download{
     }
     else{
         
-        Resource path=new FileSystemResource(src.resolve(name).resolve("mainfile"));
+        Path path=src.resolve(name).resolve("mainfile");
+        System.out.println(path.toString());
 
-        return ResponseEntity.ok().body(path);
+        File[] file = path.toFile().listFiles();
+
+        Resource src = new FileSystemResource(file[0]);
+
+        return ResponseEntity.ok().body(src);
     }
 
   }
   
   @GetMapping("/download/savefile")
-  public ResponseEntity<Resource> savefile(@RequestPart("savefile")String name){
+  public ResponseEntity<Resource[]> savefile(@RequestParam("savefile")String name){
 
     Optional<gamedbentity> check = repo.findByName(name);
 
@@ -51,29 +57,25 @@ public class download{
 
       return ResponseEntity.notFound().build();
     }
-            else{
+     else{
 
-        Path src= Path.of(
-        System.getProperty("user.home"),
-        ".local",
-        "share",
-        "gamebird",
-        name,
-        "saves");
+        Path path = src.resolve(name).resolve("saves");
 
+        File[] file = path.toFile().listFiles();
 
-        for(int i = 0;i<10;i++){
+        Resource[] file_to_send=new Resource[10];
+        for(int i =0;i<10;i++){
+          file_to_send[i]= new FileSystemResource(file[i]);
+        }
 
+        return ResponseEntity.ok().body(file_to_send);
+  
 
         }
 
     }
 
-    }
-
-  }
-
-
-  
-
 }
+
+
+
