@@ -4,9 +4,14 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.FileSystemResource;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
+import org.aspectj.lang.reflect.CatchClauseSignature;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -49,7 +54,7 @@ public class download{
   }
   
   @GetMapping("/download/savefile")
-  public ResponseEntity<Resource[]> savefile(@RequestParam("savefile")String name){
+  public ResponseEntity<Resource> savefile(@RequestPart("savefile")String name) throws IOException{
 
     Optional<gamedbentity> check = repo.findByName(name);
 
@@ -59,16 +64,29 @@ public class download{
     }
      else{
 
-        Path path = src.resolve(name).resolve("saves");
 
-        File[] file = path.toFile().listFiles();
+       Path zipPath = src.resolve(name).resolve("saves.zip");
 
-        Resource[] file_to_send=new Resource[10];
-        for(int i =0;i<10;i++){
-          file_to_send[i]= new FileSystemResource(file[i]);
-        }
+       Path path = src.resolve(name).resolve("saves");
 
-        return ResponseEntity.ok().body(file_to_send);
+       File[] file = path.toFile().listFiles();
+
+       try(ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(zipPath))){
+
+       for(int i = 0;i<10;i++){
+         ZipEntry entry=new ZipEntry(file[i].getName());
+         zip.putNextEntry(entry);
+         Files.newInputStream(file[i].toPath()).transferTo(zip);
+         zip.closeEntry();
+       }
+       }
+       catch(Exception e){
+         System.out.println("Error:"+e.getMessage());
+       }
+
+       Resource fileToSend=new FileSystemResource(zipPath);
+
+        return ResponseEntity.ok().body(fileToSend);
   
 
         }
