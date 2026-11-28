@@ -54,7 +54,7 @@ public class download{
   }
   
   @GetMapping("/download/savefile")
-  public ResponseEntity<Resource> savefile(@RequestPart("savefile")String name) throws IOException{
+  public ResponseEntity<Resource> savefile(@RequestParam("savefile")String name) throws IOException{
 
     Optional<gamedbentity> check = repo.findByName(name);
 
