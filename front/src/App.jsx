@@ -1,20 +1,23 @@
 import { useState } from "react";
+import { BrowserRouter, Routes, Route } from "react-router";
 import { invoke } from "@tauri-apps/api/core";
 import Home from './Home/Home.jsx'
+import Gamepage from './GamePage/gamepage.jsx'
 import "./App.css";
 
 function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
-
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
-  }
-
   return(
-    <Home/>
+
+    <BrowserRouter>
+
+    <Routes>
+    <Route path="/gamepage/:id" element={<Gamepage/>} />
+    <Route path="/" element={<Home/>}/>
+
+    </Routes>
+
+    </BrowserRouter>
+
   );
 }
-
 export default App;
